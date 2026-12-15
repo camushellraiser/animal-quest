@@ -73,9 +73,62 @@ question={mode,a,options,key,instruction,response,done:false};helpText=instructi
 function questionAudio(){if(!question||screen!=='game')return;if(question.mode==='soundGame')animalSound(question.a);else speak(question.instruction,question.mode==='english'?'en-US':'es-MX')}
 function answer(idx){if(!question||question.done)return;const o=question.options[idx],button=app.querySelector('[data-action="answer:'+idx+'"]'),feedback=document.getElementById('feedback');if(o.key===question.key){question.done=true;const c=document.getElementById('soundCredit');if(c)c.hidden=false;button.classList.add('correct');feedback.textContent=question.mode==='odd'?'¡Muy bien! ✨ '+question.a.es+' pertenece a un grupo diferente.':'¡Muy bien! ✨ '+question.a.es+' · '+question.a.en;document.getElementById('more').hidden=false;document.getElementById('skip').hidden=true;stop()}else{button.classList.add('retry');feedback.textContent='¡Intenta otra vez!';stop()}}
 let memoryState=null;
-function memoryGame(){nav('game');const pairs=shuffle(animals).filter((a,i,list)=>list.findIndex(x=>x.emoji===a.emoji)===i).slice(0,4);memoryState={deck:shuffle([...pairs,...pairs]),flipped:[],matched:new Set(),busy:false};helpText='Encuentra dos tarjetas que tengan el mismo animal. Toca las tarjetas para voltearlas.';drawMemory()}
-function drawMemory(){render(head('Memorama','play')+'<section class="game-box"><div class="prompt">Encuentra las parejas</div><div class="memory">'+memoryState.deck.map((a,i)=>'<button class="'+(memoryState.matched.has(i)?'matched':'')+'" data-action="flip:'+i+'" aria-label="Tarjeta '+(i+1)+'">'+(memoryState.flipped.includes(i)||memoryState.matched.has(i)?photo(a):'🐾')+'</button>').join('')+'</div><div class="feedback">'+(memoryState.matched.size===8?'¡Encontraste todas! ✨':'')+'</div><button class="primary" data-action="game:memory">↻ Jugar otra vez</button></section>')}
-function flip(i){const m=memoryState;if(m.busy||m.matched.has(i)||m.flipped.includes(i))return;m.flipped.push(i);drawMemory();if(m.flipped.length===2){const [x,y]=m.flipped;m.busy=true;const t=roundToken;setTimeout(()=>{if(roundToken!==t||memoryState!==m)return;if(m.deck[x].id===m.deck[y].id){m.matched.add(x);m.matched.add(y);status.textContent=m.matched.size===8?'¡Encontraste todas las parejas!':'¡Encontraste una pareja!'}m.flipped=[];m.busy=false;drawMemory()},850)}}
+function memoryGame(){
+ nav('game');
+ const pairs=shuffle(animals.filter(a=>media.has(a.id))).filter((a,i,list)=>list.findIndex(x=>x.emoji===a.emoji)===i).slice(0,4);
+ memoryState={deck:shuffle([...pairs,...pairs]),flipped:[],matched:new Set(),busy:false,message:''};
+ // Request the four photos ahead of the first tap so each reveal is immediate.
+ if(typeof Image!=='undefined')pairs.forEach(a=>{const img=new Image();img.src=media.get(a.id).url});
+ helpText='Encuentra dos tarjetas que tengan el mismo animal. Toca las tarjetas para voltearlas.';
+ drawMemory();
+}
+const memoryBack=()=>'<span class="memory-back" aria-hidden="true"><span>🐾</span></span>';
+function drawMemory(){
+ render(head('Memorama','play')+'<section class="game-box memory-box"><div class="prompt">Encuentra las parejas</div><div class="memory">'+memoryState.deck.map((a,i)=>'<button class="memory-card" data-action="flip:'+i+'" aria-label="Tarjeta '+(i+1)+'" aria-pressed="false">'+memoryBack()+'</button>').join('')+'</div><div class="memory-feedback" id="memoryFeedback" aria-live="polite"></div><button class="primary memory-restart" data-action="game:memory">↻ Jugar otra vez</button></section>');
+ updateMemory();
+}
+function updateMemory(){
+ const m=memoryState;
+ const cards=app.querySelectorAll('.memory-card');
+ cards.forEach((card,i)=>{
+  const matched=m.matched.has(i),visible=matched||m.flipped.includes(i),a=m.deck[i];
+  const wasVisible=card.classList.contains('revealed');
+  card.classList.toggle('revealed',visible);
+  card.classList.toggle('matched',matched);
+  card.setAttribute('aria-label',visible?a.es+', '+a.en:'Tarjeta '+(i+1));
+  card.setAttribute('aria-pressed',String(visible));
+  if(matched)card.setAttribute('aria-disabled','true');else card.removeAttribute('aria-disabled');
+  // Preserve revealed photos rather than rebuilding all eight cards with each tap.
+  if(wasVisible!==visible){
+   card.innerHTML=visible?photo(a):memoryBack();
+   const im=card.querySelector('img');if(im){im.loading='eager';im.decoding='async'}
+  }
+  if(matched&&!card.querySelector('.match-check'))card.insertAdjacentHTML('beforeend','<span class="match-check" aria-hidden="true">✓</span>');
+ });
+ const feedback=document.getElementById('memoryFeedback');
+ if(feedback){feedback.textContent=m.matched.size===m.deck.length?'¡Encontraste todas las parejas! ✨':m.message||'';feedback.classList.toggle('has-message',Boolean(feedback.textContent))}
+ loadVisible();
+ const credits=document.getElementById('pageCredits');if(credits)credits.hidden=!m.flipped.length&&!m.matched.size;
+}
+function flip(i){
+ const m=memoryState;
+ if(screen!=='game'||!m||m.busy||m.matched.has(i)||m.flipped.includes(i)||i<0||i>=m.deck.length)return;
+ m.flipped.push(i);m.message='';updateMemory();
+ if(m.flipped.length!==2)return;
+ const [x,y]=m.flipped;
+ m.busy=true;
+ const t=roundToken,match=m.deck[x].id===m.deck[y].id;
+ if(match){
+  m.matched.add(x);m.matched.add(y);
+  m.flipped=[];m.busy=false;
+  m.message='✓ '+m.deck[x].es+' · '+m.deck[x].en;
+  status.textContent=m.matched.size===m.deck.length?'¡Encontraste todas las parejas!':'¡Encontraste una pareja!';
+  updateMemory();
+ }else setTimeout(()=>{
+  if(roundToken!==t||memoryState!==m)return;
+  m.flipped=[];m.busy=false;updateMemory();
+ },1250);
+}
 function oddGame(){nav('game');const groupsForGame=['mamíferos','aves','reptiles','anfibios','peces','insectos'];const [same,different]=shuffle(groupsForGame);const paired=shuffle(animals.filter(a=>a.group===same&&media.has(a.id))).slice(0,2);const differentAnimal=shuffle(animals.filter(a=>a.group===different&&media.has(a.id)))[0];const choices=shuffle([...paired,differentAnimal]);question={mode:'odd',a:differentAnimal,key:differentAnimal.id,options:choices.map(a=>({key:a.id,text:a.es,animal:a})),instruction:'Dos animales son del mismo grupo. ¿Cuál es diferente?',done:false};render(head('¿Cuál es diferente?','play')+'<section class="game-box"><div class="prompt">Dos del mismo grupo, uno diferente.</div><button class="primary" data-action="questionAudio">🔊 Escuchar pregunta</button><div class="game-options odd-options">'+choices.map((a,i)=>'<button class="option" data-action="answer:'+i+'" aria-label="'+escape(a.es)+'">'+photo(a)+'<strong>'+escape(a.es)+'</strong></button>').join('')+'</div><div id="feedback" class="feedback" aria-live="polite"></div><button hidden id="more" class="primary next" data-action="newRound">¡Otro! →</button><button id="skip" class="back" data-action="newRound" aria-label="Otra pregunta">↻</button></section>')}
 const puzzleIds=[0,1,2,3,9,10,11,13,24,29,31,34,35,44,49,60,63,67,72,78,109,150,157,173,182,197];
 function puzzleGame(){nav('game');const pool=puzzleIds.filter(id=>media.has(id)&&id!==puzzleState?.id);const id=shuffle(pool)[0]??0;let order=shuffle([0,1,2,3]);if(order.every((x,i)=>x===i))order=[1,0,3,2];puzzleState={id,order,selected:null,done:false};drawPuzzle()}
