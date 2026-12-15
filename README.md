@@ -1,12 +1,8 @@
 # Animal Quest · Reino animal
-
-Web app bilingüe para niños prelectores, adaptada para iPad y teléfonos. HTML/CSS/JS sin dependencias de compilación. Sin cuentas, backend, perfiles, puntuación, telemetría ni progreso persistente.
-
+Explorador bilingüe para prelectores (iPhone, iPad y escritorio). HTML, CSS y JavaScript estáticos. Sin cuentas, backend, telemetría, puntuación ni progreso persistente.
 ## Desarrollo
-Abrir con un servidor HTTP, por ejemplo `python3 -m http.server 8000`. Publicar en GitHub Pages desde la rama main y raíz /.
-
+Abrir con un servidor HTTP, por ejemplo `python3 -m http.server 8000`. Publicar en GitHub Pages desde main, raíz /.
 ## Medios
-El catálogo tiene 150 especies. Las fotos se consultan a Wikipedia y Wikimedia Commons usando el nombre científico y se muestran únicamente después de validar la licencia del archivo; se acredita el autor y se enlaza la fuente. No se garantiza la disponibilidad de todas las fotografías ni de todos los sonidos. Los sonidos preidentificados se validan de manera individual. La voz depende de Web Speech API y del dispositivo. La interfaz base puede almacenarse en caché, pero las consultas externas de fotos y sonidos necesitan Internet. No se almacenan datos personales ni avances.
-
+Las 200 fotografías se encuentran en `media/photos/` WebP; los sonidos disponibles están en `media/sounds/` MP3. `media.js` registra el origen, autoría, licencia y modificaciones de cada recurso. La mayoría proviene de Wikimedia Commons, con audios de fuentes reutilizables. Solo se ofrecen grabaciones que existen localmente. La pronunciación de nombres y preguntas se solicita al tocar los botones, usando las voces del dispositivo; no hay reproducción automática. Se conserva un símbolo de respaldo cuando la imagen no está disponible.
 ## Actividades
-Explorar por grupos y hábitats, fichas, escuchar sonidos, memorama, reconocimiento en español e inglés, clasificación, dieta, hábitats y movimiento. Las categorías educativas simplifican la diversidad biológica.
+Explorar por grupo, hábitat y colecciones, incluyendo México (especies presentes o visitantes, no exclusivamente endémicas) y los nuevos animales, búsqueda opcional en español e inglés, fichas, sorpresa, sonidos, memorama, rompecabezas de cuatro piezas, clasificación visual, reconocimiento en español e inglés, dieta, hábitat y movimiento. Las categorías educativas simplifican la diversidad biológica.
