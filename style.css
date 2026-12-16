@@ -96,3 +96,6 @@ footer{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
 }
 @media(max-width:600px) and (orientation:portrait){.memory-box .memory{grid-auto-rows:clamp(127px,calc((100dvh - 267px)/4),177px)}.memory-box .memory-card{aspect-ratio:auto}.memory-name{min-height:39px;padding:5px 3px;gap:2px}.memory-name strong{font-size:14px}.memory-name small{font-size:11px}}
 @media(max-height:500px) and (orientation:landscape){.memory-box .memory-card{aspect-ratio:1.2;max-height:154px}.memory-name{min-height:35px;padding:3px}.memory-name strong{font-size:12px}.memory-name small{font-size:10px}}
+/* Keep the revealed bilingual labels readable against the light card face. */
+.memory-box .memory-card .memory-name,.memory-box .memory-card .memory-name strong{color:#193c33}
+.memory-box .memory-card .memory-name small{color:#49695b}
