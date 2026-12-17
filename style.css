@@ -148,3 +148,11 @@ footer{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
 @media(prefers-reduced-motion:reduce){.demo-animation span,.choice-card,.confetti i,.victory-icon,.listen-wave i,.arriving-animal{animation:none!important}.confetti{display:none!important}}
 .scale-note{font-size:11px;color:#496858;line-height:1.2;text-align:right;font-weight:700}
 .fact b{white-space:nowrap}
+/* Preserve hidden controls, and make the bilingual prompt labels truly two-line. */
+[hidden]{display:none!important}
+.challenge-name{display:grid;grid-template-columns:minmax(0,1fr) 42px;grid-template-rows:auto auto;column-gap:7px;row-gap:2px;justify-items:center;align-items:center;text-align:center;padding:8px}
+.challenge-name strong{grid-column:1;grid-row:1;line-height:1.15;overflow-wrap:anywhere}
+.challenge-name small{grid-column:1;grid-row:2;line-height:1.15;overflow-wrap:anywhere}
+.challenge-name .tiny-listen{grid-column:2;grid-row:1/3;justify-self:center}
+.game-tile-icon .menu-photo{width:100%;height:100%;object-fit:cover;border-radius:inherit}.game-tile-icon .menu-shadow{filter:brightness(0) opacity(.86);font-size:39px;line-height:1}.game-tile-icon .menu-size{font-size:19px;white-space:nowrap;letter-spacing:-4px;padding-right:4px}
+@media(max-width:600px){.challenge-name{grid-template-columns:minmax(0,1fr) 37px;padding:5px;gap:2px 4px}.game-tile-icon .menu-shadow{font-size:32px}.game-tile-icon .menu-size{font-size:17px;letter-spacing:-4px}}
