@@ -1,5 +1,5 @@
-const CACHE='animal-quest-v6.1';
-const SHELL=['./index.html','./style.css?v=6.1','./animals.js?v=6.1','./media.js?v=6.1','./app.js?v=6.1','./world.js?v=6.1','./icon.svg','./icon.png','./manifest.webmanifest'];
+const CACHE='animal-quest-v7';
+const SHELL=['./index.html','./style.css?v=7','./animals.js?v=7','./media.js?v=7','./app.js?v=7','./game-media.js?v=7','./world.js?v=7','./icon.svg','./icon.png','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('animal-quest-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
